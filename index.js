@@ -1,58 +1,23 @@
 require('dotenv').config();
-
-const path = require('node:path');
-const express = require('express');
 const mongoose = require('mongoose');
-
+const app = require('./app');
 const User = require('./models/User');
 const DatasetAccess = require('./models/DatasetAccess');
-const authRoutes = require('./routes/auth');
-const datasetRoutes = require('./routes/datasets');
-const accessRoutes = require('./routes/access');
-const userRoutes = require('./routes/users');
-
-const app = express();
-
-app.use(express.json());
-app.use('/api/auth', authRoutes);
-app.use('/api/datasets', datasetRoutes);
-app.use('/api/access', accessRoutes);
-app.use('/api/users', userRoutes);
-
-app.get('/api/health', (req, res) => {
-    const connected = mongoose.connection.readyState === 1;
-
-    res.status(connected ? 200 : 503).json({
-        status: connected ? 'ok' : 'unavailable',
-        database: connected ? 'connected' : 'disconnected'
-    });
-});
-
-app.use(express.static(path.join(__dirname, 'frontend', 'dist')));
-
-app.get('/', (req, res) => {
-    res.json({ message: 'Data Access Control API is running' });
-});
-
-const PORT = process.env.PORT || 5000;
 
 async function startServer() {
-    try {
-        if (!process.env.MONGODB_URI) {
-            throw new Error('MONGODB_URI is missing');
-        }
-
-        await mongoose.connect(process.env.MONGODB_URI);
-        await User.init();
-        await DatasetAccess.init();
-
-        app.listen(PORT, '0.0.0.0', () => {
-            console.log(`API listening on port ${PORT}`);
-        });
-    } catch (error) {
-        console.error('Startup failed:', error.message);
-        process.exit(1);
+    if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is missing');
+    if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+        throw new Error('JWT_SECRET must be at least 32 characters');
     }
+    await mongoose.connect(process.env.MONGODB_URI);
+    await Promise.all([User.init(), DatasetAccess.init()]);
+    const port = process.env.PORT || 5000;
+    app.listen(port, '0.0.0.0', () => console.log(`API listening on port ${port}`));
 }
-
-startServer();
+if (require.main === module) {
+    startServer().catch(error => {
+        console.error('Startup failed:', error.name);
+        process.exit(1);
+    });
+}
+module.exports = { app, startServer };
