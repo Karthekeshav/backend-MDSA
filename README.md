@@ -1,13 +1,13 @@
 # FSD-25 — Data Access Control Management System (backend)
 
-Express REST API with MongoDB persistence, JWT authentication, administrator-managed dataset assignments and read-only access for assigned users. This standalone backend is based on the verified Exercise 3 implementation.
+Express REST API with MongoDB persistence, JWT authentication, administrator-managed dataset assignments and read-only access for assigned users. This is the individual FSD-25 backend, independent of the classroom loan request exercises.
 
 ## Run locally
 
 Requires Node.js 22+ and a test-capable MongoDB Atlas account.
 
 1. `npm ci` installs the locked dependencies.
-2. `cp .env.example .env` and set `MONGODB_URI` to a fresh database for this stage (e.g. `fsd25_main`). Do not reuse the old exercise database because its password schema differs.
+2. Create a private local `.env` and set `MONGODB_URI` to a fresh database for this stage (e.g. `fsd25_main`). Do not reuse the old exercise database because its password schema differs.
 3. Set `JWT_SECRET` to at least 32 random characters and `ADMIN_PASSWORD` to a unique strong password. Run `node scripts/createAdmin.js`, then remove the password from `.env`.
 4. `npm start`; test `http://localhost:5000/api/health`.
 5. In a second terminal, set `MONGODB_TEST_URI` in `.env` to a test-capable Atlas URI and run `npm test`. Tests use and remove a fresh randomly named database. Never use a production-only account. `npm run test:syntax` works without a database.
@@ -50,7 +50,7 @@ On Render, create a Node web service connected to this repository, with build co
 
 Frontend repository: https://github.com/Karthekeshav/frontend-MDSA
 
-Live backend and frontend URLs: pending deployment.
+Backend live URL: verify and submit. Frontend URL previously provided by the student: https://frontend-mdsa.vercel.app/ (verify availability before submitting).
 
 ## Verification
 
